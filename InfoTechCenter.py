@@ -1,0 +1,1 @@
+print("Hello mates! Welcome to the InfoTechCenter, your one-stop destination for all things tech. Whether you're a seasoned developer, a tech enthusiast, or just someone curious about the latest in technology, you've come to the right place.")
