@@ -1,4 +1,6 @@
+
 import tkinter as tk
+from datetime import datetime
 
 # Create the main window
 window = tk.Tk()
@@ -6,7 +8,48 @@ window.title("Car Dashboard")
 window.geometry("800x480")
 window.configure(bg="#17202A")
 
-# Welcome heading
+# =================================
+# LIVE DATE AND TIME
+# =================================
+
+date_label = tk.Label(
+    window,
+    text="",
+    font=("Arial", 14),
+    fg="white",
+    bg="#17202A"
+)
+date_label.pack(pady=3)
+
+time_label = tk.Label(
+    window,
+    text="",
+    font=("Arial", 20, "bold"),
+    fg="#58D68D",
+    bg="#17202A"
+)
+time_label.pack(pady=3)
+
+# Update date and time every second
+def update_clock():
+    now = datetime.now()
+
+    date_label.config(
+        text=now.strftime("%A, %B %d, %Y")
+    )
+
+    time_label.config(
+        text=now.strftime("%I:%M:%S %p")
+    )
+
+    window.after(1000, update_clock)
+
+update_clock()
+
+# =================================
+# WELCOME HEADING
+# =================================
+
 welcome = tk.Label(
     window,
     text="================================\n"
@@ -16,7 +59,7 @@ welcome = tk.Label(
     fg="white",
     bg="#17202A"
 )
-welcome.pack(pady=15)
+welcome.pack(pady=10)
 
 # Welcome message
 message = tk.Label(
@@ -28,7 +71,10 @@ message = tk.Label(
 )
 message.pack(pady=5)
 
-# Ask for passenger's name
+# =================================
+# PASSENGER NAME
+# =================================
+
 name_label = tk.Label(
     window,
     text="What is your name?",
@@ -45,7 +91,10 @@ name_entry = tk.Entry(
 )
 name_entry.pack(pady=5)
 
-# Ask for destination
+# =================================
+# DESTINATION
+# =================================
+
 destination_label = tk.Label(
     window,
     text="Where are we going today?",
@@ -62,7 +111,10 @@ destination_entry = tk.Entry(
 )
 destination_entry.pack(pady=5)
 
-# Function to start the trip
+# =================================
+# START TRIP FUNCTION
+# =================================
+
 def start_trip():
 
     name = name_entry.get().strip()
@@ -94,7 +146,7 @@ button = tk.Button(
     bg="#2980B9",
     fg="white"
 )
-button.pack(pady=15)
+button.pack(pady=10)
 
 # Display passenger welcome
 result = tk.Label(
@@ -107,5 +159,23 @@ result = tk.Label(
 )
 result.pack(pady=5)
 
-# Keep the window running
+# =================================
+# EXIT BUTTON
+# =================================
+
+exit_button = tk.Button(
+    window,
+    text="EXIT",
+    font=("Arial", 12, "bold"),
+    command=window.destroy,
+    bg="#C0392B",
+    fg="white",
+    width=10
+)
+exit_button.pack(pady=5)
+
+# =================================
+# KEEP WINDOW RUNNING
+# =================================
+
 window.mainloop()
