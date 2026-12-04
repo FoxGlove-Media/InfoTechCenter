@@ -98,7 +98,7 @@ def blink_dots():
     dot_count = (dot_count % 3) + 1
 
     dots_label.config(text="." * dot_count)
-    
+
     window.after(400, blink_dots)
 
 
@@ -138,6 +138,9 @@ def update_loading():
 
         window.after(800, finish_startup)
 
+# =================================
+# FINISH STARTUP
+# =================================
 
 def finish_startup():
     global booting
@@ -146,7 +149,50 @@ def finish_startup():
 
     boot_frame.destroy()
 
-    show_dashboard()
+    show_seatbelt_screen()
+
+# =================================
+# SEAT BELT REMINDER SCREEN
+# =================================
+
+def show_seatbelt_screen():
+
+    seatbelt_frame = tk.Frame(window, bg="#17202A")
+    seatbelt_frame.pack(fill="both", expand=True)
+
+    reminder = tk.Label(
+        seatbelt_frame,
+        text="SAFETY FIRST!",
+        font=("Arial", 30, "bold"),
+        fg="#F1C40F",
+        bg="#17202A"
+    )
+    reminder.pack(pady=(110, 20))
+
+    message = tk.Label(
+        seatbelt_frame,
+        text="Please buckle your seat belt\nbefore we begin!",
+        font=("Arial", 20),
+        fg="white",
+        bg="#17202A"
+    )
+    message.pack(pady=20)
+
+    def continue_to_welcome():
+        seatbelt_frame.destroy()
+        show_dashboard()
+
+    buckle_button = tk.Button(
+        seatbelt_frame,
+        text="I'M BUCKLED!",
+        font=("Arial", 18, "bold"),
+        command=continue_to_welcome,
+        bg="#2980B9",
+        fg="white",
+        padx=20,
+        pady=10
+    )
+    buckle_button.pack(pady=25)
 
 
 # Start animations
