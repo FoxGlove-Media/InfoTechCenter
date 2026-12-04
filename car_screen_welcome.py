@@ -127,6 +127,21 @@ def start_trip():
         )
         return
 
+    # Remove the original welcome message
+    message.destroy()
+
+    # Remove the name question and textbox
+    name_label.destroy()
+    name_entry.destroy()
+
+    # Remove the destination question and textbox
+    destination_label.destroy()
+    destination_entry.destroy()
+
+    # Remove the START JOURNEY button
+    button.destroy()
+
+    # Display passenger welcome
     result.config(
         text=f"Hello, {name}!\n"
              f"We are happy to have you riding with us, {name}!\n"
