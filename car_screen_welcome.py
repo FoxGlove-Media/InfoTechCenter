@@ -1,3 +1,4 @@
+
 import tkinter as tk
 from tkinter import ttk
 from datetime import datetime
@@ -85,23 +86,19 @@ loading_percent.pack()
 # =================================
 
 booting = True
-dot_state = True
+dot_count = 0
 progress = 0
 
 
 def blink_dots():
-    global dot_state
+    global dot_count
 
     if not booting:
         return
+    dot_count = (dot_count % 3) + 1
 
-    if dot_state:
-        dots_label.config(text="...")
-    else:
-        dots_label.config(text="")
-
-    dot_state = not dot_state
-
+    dots_label.config(text="." * dot_count)
+    
     window.after(400, blink_dots)
 
 
