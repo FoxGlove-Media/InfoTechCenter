@@ -26,7 +26,7 @@ def open_fuel_window():
     fuel_title.pack(pady=20)
 
     # Fuel amount
-    fuel_amount = 75
+    fuel_amount = 20
 
     fuel_label = tk.Label(
         fuel_window,
@@ -49,7 +49,7 @@ def open_fuel_window():
     # Fuel status
     fuel_status = tk.Label(
         fuel_window,
-        text="FUEL: GOOD",
+        text="FUEL: GOOD" if fuel_amount > 50 else "FUEL: LOW" if fuel_amount > 20 else "FUEL: CRITICAL",
         font=("Arial", 18),
         fg="white",
         bg="#17202A"
@@ -61,7 +61,7 @@ def open_fuel_window():
 # FUEL GAUGE
 # =================================
 
-fuel_amount = 75
+fuel_amount = 20
 
 fuel_frame = tk.Frame(
     window,
@@ -136,6 +136,88 @@ miles_label = tk.Label(
     bg="#263746"
 )
 miles_label.pack(pady=10)
+
+# =================================
+# LOW FUEL WARNING
+# =================================
+
+def start_navigation():
+
+    navigation_label.config(
+        text="Navigation starting..."
+    )
+
+
+def dismiss_warning():
+
+    warning_frame.pack_forget()
+
+
+if fuel_amount <= 20:
+
+    warning_frame = tk.Frame(
+        window,
+        bg="#263746",
+        padx=20,
+        pady=15
+    )
+
+    warning_frame.pack(pady=10)
+
+    warning_title = tk.Label(
+        warning_frame,
+        text="LOW FUEL!",
+        font=("Arial", 20, "bold"),
+        fg="orange",
+        bg="#263746"
+    )
+    warning_title.pack(pady=5)
+
+    warning_message = tk.Label(
+        warning_frame,
+        text="Your fuel is getting low!",
+        font=("Arial", 14),
+        fg="white",
+        bg="#263746"
+    )
+    warning_message.pack()
+
+    station_label = tk.Label(
+        warning_frame,
+        text="NEAREST GAS STATION\nFinding nearby stations...",
+        font=("Arial", 14, "bold"),
+        fg="white",
+        bg="#263746"
+    )
+    station_label.pack(pady=10)
+
+    navigation_label = tk.Label(
+        warning_frame,
+        text="Start Navigation?",
+        font=("Arial", 12),
+        fg="white",
+        bg="#263746"
+    )
+    navigation_label.pack(pady=5)
+
+    # YES BUTTON
+    yes_button = tk.Button(
+        warning_frame,
+        text="YES",
+        font=("Arial", 12, "bold"),
+        command=start_navigation
+    )
+    yes_button.pack(side="left", padx=15)
+
+    # NO BUTTON
+    no_button = tk.Button(
+        warning_frame,
+        text="NO",
+        font=("Arial", 12, "bold"),
+        command=dismiss_warning
+    )
+    no_button.pack(side="left", padx=15)
+
 
 
 # RUN APPLICATION
