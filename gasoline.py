@@ -1,49 +1,121 @@
 import tkinter as tk
 from tkinter import ttk
 
-# Create a NEW window
-fuel_window = tk.Toplevel(window)
-fuel_window.title("Fuel Gauge")
-fuel_window.geometry("500x400")
-fuel_window.configure(bg="#17202A")
+# MAIN WINDOW
+window = tk.Tk()
+window.title("Car Dashboard")
+window.geometry("800x480")
+window.configure(bg="#17202A")
+
+# FUEL WINDOW FUNCTION
+def open_fuel_window():
+
+    fuel_window = tk.Toplevel(window)
+    fuel_window.title("Fuel Gauge")
+    fuel_window.geometry("500x400")
+    fuel_window.configure(bg="#17202A")
+
+    # Fuel title
+    fuel_title = tk.Label(
+        fuel_window,
+        text="FUEL LEVEL",
+        font=("Arial", 24, "bold"),
+        fg="white",
+        bg="#17202A"
+    )
+    fuel_title.pack(pady=20)
+
+    # Fuel amount
+    fuel_amount = 75
+
+    fuel_label = tk.Label(
+        fuel_window,
+        text=f"{fuel_amount}%",
+        font=("Arial", 40, "bold"),
+        fg="white",
+        bg="#17202A"
+    )
+    fuel_label.pack(pady=10)
+
+    # Fuel bar
+    fuel_bar = ttk.Progressbar(
+        fuel_window,
+        length=400,
+        maximum=100,
+        value=fuel_amount
+    )
+    fuel_bar.pack(pady=20)
+
+    # Fuel status
+    fuel_status = tk.Label(
+        fuel_window,
+        text="FUEL: GOOD",
+        font=("Arial", 18),
+        fg="white",
+        bg="#17202A"
+    )
+    fuel_status.pack(pady=10)
+
+
+# =================================
+# FUEL GAUGE
+# =================================
+
+fuel_amount = 75
+
+fuel_frame = tk.Frame(
+    window,
+    bg="#263746",
+    padx=20,
+    pady=15
+)
+fuel_frame.pack(pady=15)
 
 # Fuel title
 fuel_title = tk.Label(
-    fuel_window,
+    fuel_frame,
     text="FUEL LEVEL",
-    font=("Arial", 24, "bold"),
+    font=("Arial", 18, "bold"),
     fg="white",
-    bg="#17202A"
+    bg="#263746"
 )
-fuel_title.pack(pady=20)
+fuel_title.pack()
 
-# Fuel amount
-fuel_amount = 75
-
+# Fuel percentage
 fuel_label = tk.Label(
-    fuel_window,
+    fuel_frame,
     text=f"{fuel_amount}%",
-    font=("Arial", 40, "bold"),
+    font=("Arial", 32, "bold"),
     fg="white",
-    bg="#17202A"
+    bg="#263746"
 )
-fuel_label.pack(pady=10)
+fuel_label.pack(pady=5)
 
-# Fuel progress bar
+# Fuel bar
 fuel_bar = ttk.Progressbar(
-    fuel_window,
-    length=400,
+    fuel_frame,
+    length=300,
     maximum=100,
     value=fuel_amount
 )
-fuel_bar.pack(pady=20)
+fuel_bar.pack(pady=10)
 
 # Fuel status
+if fuel_amount > 50:
+    status = "GOOD"
+elif fuel_amount > 20:
+    status = "LOW"
+else:
+    status = "CRITICAL"
+
 fuel_status = tk.Label(
-    fuel_window,
-    text="FUEL: GOOD",
-    font=("Arial", 18),
+    fuel_frame,
+    text=f"FUEL: {status}",
+    font=("Arial", 14, "bold"),
     fg="white",
-    bg="#17202A"
+    bg="#263746"
 )
-fuel_status.pack(pady=10)
+fuel_status.pack()
+
+# RUN APPLICATION
+window.mainloop()
