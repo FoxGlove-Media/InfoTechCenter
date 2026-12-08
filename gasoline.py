@@ -117,5 +117,26 @@ fuel_status = tk.Label(
 )
 fuel_status.pack()
 
+# =================================
+# ESTIMATED MILES REMAINING
+# =================================
+
+tank_capacity = 15  # Gallons
+miles_per_gallon = 30  # Average MPG
+
+gallons_left = tank_capacity * (fuel_amount / 100)
+
+miles_left = gallons_left * miles_per_gallon
+
+miles_label = tk.Label(
+    fuel_frame,
+    text=f"ESTIMATED RANGE: {miles_left:.0f} MILES",
+    font=("Arial", 14, "bold"),
+    fg="white",
+    bg="#263746"
+)
+miles_label.pack(pady=10)
+
+
 # RUN APPLICATION
 window.mainloop()
