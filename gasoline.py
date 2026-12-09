@@ -69,7 +69,12 @@ fuel_frame = tk.Frame(
     padx=20,
     pady=15
 )
-fuel_frame.pack(pady=15)
+fuel_frame.pack(
+    side="left",
+    anchor="nw",
+    padx=20,
+    pady=20
+)
 
 # Fuel title
 fuel_title = tk.Label(
@@ -136,6 +141,72 @@ miles_label = tk.Label(
     bg="#263746"
 )
 miles_label.pack(pady=10)
+
+# =================================
+# GPS NAVIGATION FUNCTION
+# =================================
+
+def start_navigation():
+
+    # Remove the low fuel warning
+    warning_frame.destroy()
+
+    # Create GPS panel on the right
+    navigation_frame = tk.Frame(
+        window,
+        bg="#263746",
+        padx=15,
+        pady=15
+    )
+
+    navigation_frame.pack(
+        side="right",
+        anchor="ne",
+        padx=20,
+        pady=20
+    )
+
+    # GPS title
+    gps_title = tk.Label(
+        navigation_frame,
+        text="GPS NAVIGATION",
+        font=("Arial", 20, "bold"),
+        fg="white",
+        bg="#263746"
+    )
+    gps_title.pack(pady=10)
+
+    # Map display
+    gps_map = tk.Frame(
+        navigation_frame,
+        width=340,
+        height=190,
+        bg="#17202A"
+    )
+
+    gps_map.pack(pady=10)
+    gps_map.pack_propagate(False)
+
+    map_label = tk.Label(
+        gps_map,
+        text="GPS MAP\n\nWaiting for GPS location...",
+        font=("Arial", 14),
+        fg="white",
+        bg="#17202A"
+    )
+
+    map_label.pack(expand=True)
+
+    # Navigation status
+    navigation_status = tk.Label(
+        navigation_frame,
+        text="Waiting for destination...",
+        font=("Arial", 12),
+        fg="#58D68D",
+        bg="#263746"
+    )
+
+    navigation_status.pack(pady=10)
 
 # =================================
 # LOW FUEL WARNING
