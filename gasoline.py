@@ -116,7 +116,7 @@ def start_navigation():
         window,
         bg="#263746",
         padx=10,
-        pady=10
+        pady=8
     )
 
     navigation_frame.pack(
@@ -130,42 +130,128 @@ def start_navigation():
     gps_title = tk.Label(
         navigation_frame,
         text="INFO TECH CENTER GPS NAVIGATION",
-        font=("Arial", 14, "bold"),
+        font=("Arial", 13, "bold"),
         fg="#85D6FF",
         bg="#263746"
     )
+    gps_title.pack(pady=3)
 
-    gps_title.pack(pady=5)
-
-    # =================================
     # INTERACTIVE MAP
-    # =================================
-
     map_widget = tkintermapview.TkinterMapView(
         navigation_frame,
-        width=430,
-        height=320,
+        width=400,
+        height=245,
         corner_radius=0
     )
 
-    map_widget.pack(pady=5)
+    map_widget.pack(pady=3)
 
     # Temporary demonstration location: Chicago
-    map_widget.set_position(41.8781, -87.6298)
+    vehicle_lat = 41.8781
+    vehicle_lon = -87.6298
 
-    # Starting zoom level
-    map_widget.set_zoom(12)
+    map_widget.set_position(vehicle_lat, vehicle_lon)
+    map_widget.set_zoom(13)
+
+    # DEMONSTRATION GAS STATION MARKERS
+    map_widget.set_marker(
+        41.8840, -87.6400,
+        text="Demo Gas Station 1"
+    )
+
+    map_widget.set_marker(
+        41.8720, -87.6200,
+        text="Demo Gas Station 2"
+    )
+
+    map_widget.set_marker(
+        41.8900, -87.6150,
+        text="Demo Gas Station 3"
+    )
+
+    # MAP CONTROL BUTTONS
+    controls_frame = tk.Frame(
+        navigation_frame,
+        bg="#263746"
+    )
+    controls_frame.pack(pady=4)
+
+    zoom_in_button = tk.Button(
+        controls_frame,
+        text="ZOOM +",
+        font=("Arial", 9, "bold"),
+        bg="#2980B9",
+        fg="white",
+        command=lambda: map_widget.set_zoom(
+            map_widget.zoom + 1
+        )
+    )
+    zoom_in_button.pack(side="left", padx=4)
+
+    zoom_out_button = tk.Button(
+        controls_frame,
+        text="ZOOM -",
+        font=("Arial", 9, "bold"),
+        bg="#2980B9",
+        fg="white",
+        command=lambda: map_widget.set_zoom(
+            map_widget.zoom - 1
+        )
+    )
+    zoom_out_button.pack(side="left", padx=4)
+
+    return_button = tk.Button(
+        controls_frame,
+        text="RETURN TO VEHICLE",
+        font=("Arial", 9, "bold"),
+        bg="#27AE60",
+        fg="white",
+        command=lambda: map_widget.set_position(
+            vehicle_lat, vehicle_lon
+        )
+    )
+    return_button.pack(side="left", padx=4)
+
+    # GAS STATION LIST
+    station_list_frame = tk.Frame(
+        navigation_frame,
+        bg="#263746"
+    )
+    station_list_frame.pack(fill="x", pady=3)
+
+    station_heading = tk.Label(
+        station_list_frame,
+        text="NEARBY GAS STATIONS",
+        font=("Arial", 11, "bold"),
+        fg="#85D6FF",
+        bg="#263746"
+    )
+    station_heading.pack()
+
+    station_list = tk.Label(
+        station_list_frame,
+        text=(
+            "Demo Gas Station 1\n"
+            "Demo Gas Station 2\n"
+            "Demo Gas Station 3"
+        ),
+        font=("Arial", 9),
+        fg="white",
+        bg="#263746",
+        justify="left"
+    )
+    station_list.pack()
 
     # Navigation status
     navigation_status = tk.Label(
         navigation_frame,
-        text="LIVE MAP CONNECTED",
-        font=("Arial", 11, "bold"),
+        text="MAP CONNECTED",
+        font=("Arial", 9, "bold"),
         fg="#58D68D",
         bg="#263746"
     )
+    navigation_status.pack(pady=2)
 
-    navigation_status.pack(pady=5)
 # =================================
 # DISMISS LOW FUEL WARNING
 # =================================
