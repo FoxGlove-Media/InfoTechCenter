@@ -1,60 +1,15 @@
+
 import tkinter as tk
 from tkinter import ttk
 
+# =================================
 # MAIN WINDOW
+# =================================
+
 window = tk.Tk()
 window.title("Car Dashboard")
 window.geometry("800x480")
 window.configure(bg="#17202A")
-
-# FUEL WINDOW FUNCTION
-def open_fuel_window():
-
-    fuel_window = tk.Toplevel(window)
-    fuel_window.title("Fuel Gauge")
-    fuel_window.geometry("500x400")
-    fuel_window.configure(bg="#17202A")
-
-    # Fuel title
-    fuel_title = tk.Label(
-        fuel_window,
-        text="FUEL LEVEL",
-        font=("Arial", 24, "bold"),
-        fg="white",
-        bg="#17202A"
-    )
-    fuel_title.pack(pady=20)
-
-    # Fuel amount
-    fuel_amount = 20
-
-    fuel_label = tk.Label(
-        fuel_window,
-        text=f"{fuel_amount}%",
-        font=("Arial", 40, "bold"),
-        fg="white",
-        bg="#17202A"
-    )
-    fuel_label.pack(pady=10)
-
-    # Fuel bar
-    fuel_bar = ttk.Progressbar(
-        fuel_window,
-        length=400,
-        maximum=100,
-        value=fuel_amount
-    )
-    fuel_bar.pack(pady=20)
-
-    # Fuel status
-    fuel_status = tk.Label(
-        fuel_window,
-        text="FUEL: GOOD" if fuel_amount > 50 else "FUEL: LOW" if fuel_amount > 20 else "FUEL: CRITICAL",
-        font=("Arial", 18),
-        fg="white",
-        bg="#17202A"
-    )
-    fuel_status.pack(pady=10)
 
 
 # =================================
@@ -69,6 +24,7 @@ fuel_frame = tk.Frame(
     padx=20,
     pady=15
 )
+
 fuel_frame.pack(
     side="left",
     anchor="nw",
@@ -99,7 +55,7 @@ fuel_label.pack(pady=5)
 # Fuel bar
 fuel_bar = ttk.Progressbar(
     fuel_frame,
-    length=300,
+    length=200,
     maximum=100,
     value=fuel_amount
 )
@@ -117,7 +73,7 @@ fuel_status = tk.Label(
     fuel_frame,
     text=f"FUEL: {status}",
     font=("Arial", 14, "bold"),
-    fg="white",
+    fg="orange" if fuel_amount <= 20 else "white",
     bg="#263746"
 )
 fuel_status.pack()
@@ -126,8 +82,8 @@ fuel_status.pack()
 # ESTIMATED MILES REMAINING
 # =================================
 
-tank_capacity = 15  # Gallons
-miles_per_gallon = 30  # Average MPG
+tank_capacity = 15
+miles_per_gallon = 30
 
 gallons_left = tank_capacity * (fuel_amount / 100)
 
@@ -135,12 +91,13 @@ miles_left = gallons_left * miles_per_gallon
 
 miles_label = tk.Label(
     fuel_frame,
-    text=f"ESTIMATED RANGE: {miles_left:.0f} MILES",
+    text=f"ESTIMATED RANGE:\n{miles_left:.0f} MILES",
     font=("Arial", 14, "bold"),
     fg="white",
     bg="#263746"
 )
 miles_label.pack(pady=10)
+
 
 # =================================
 # GPS NAVIGATION FUNCTION
@@ -208,21 +165,19 @@ def start_navigation():
 
     navigation_status.pack(pady=10)
 
+
 # =================================
-# LOW FUEL WARNING
+# DISMISS LOW FUEL WARNING
 # =================================
-
-def start_navigation():
-
-    navigation_label.config(
-        text="Navigation starting..."
-    )
-
 
 def dismiss_warning():
 
-    warning_frame.pack_forget()
+    warning_frame.destroy()
 
+
+# =================================
+# LOW FUEL WARNING
+# =================================
 
 if fuel_amount <= 20:
 
@@ -233,8 +188,14 @@ if fuel_amount <= 20:
         pady=15
     )
 
-    warning_frame.pack(pady=10)
+    warning_frame.pack(
+        side="right",
+        anchor="ne",
+        padx=20,
+        pady=20
+    )
 
+    # Warning title
     warning_title = tk.Label(
         warning_frame,
         text="LOW FUEL!",
@@ -242,8 +203,10 @@ if fuel_amount <= 20:
         fg="orange",
         bg="#263746"
     )
+
     warning_title.pack(pady=5)
 
+    # Warning message
     warning_message = tk.Label(
         warning_frame,
         text="Your fuel is getting low!",
@@ -251,17 +214,21 @@ if fuel_amount <= 20:
         fg="white",
         bg="#263746"
     )
+
     warning_message.pack()
 
+    # Gas station information
     station_label = tk.Label(
         warning_frame,
-        text="NEAREST GAS STATION\nFinding nearby stations...",
+        text="NEAREST GAS STATION\nWaiting for location...",
         font=("Arial", 14, "bold"),
         fg="white",
         bg="#263746"
     )
+
     station_label.pack(pady=10)
 
+    # Navigation question
     navigation_label = tk.Label(
         warning_frame,
         text="Start Navigation?",
@@ -269,15 +236,19 @@ if fuel_amount <= 20:
         fg="white",
         bg="#263746"
     )
-    navigation_label.pack(pady=5)
+
+    navigation_label.pack(pady=10)
 
     # YES BUTTON
     yes_button = tk.Button(
         warning_frame,
         text="YES",
         font=("Arial", 12, "bold"),
+        bg="#27AE60",
+        fg="white",
         command=start_navigation
     )
+
     yes_button.pack(side="left", padx=15)
 
     # NO BUTTON
@@ -285,11 +256,16 @@ if fuel_amount <= 20:
         warning_frame,
         text="NO",
         font=("Arial", 12, "bold"),
+        bg="#C0392B",
+        fg="white",
         command=dismiss_warning
     )
+
     no_button.pack(side="left", padx=15)
 
 
-
+# =================================
 # RUN APPLICATION
+# =================================
+
 window.mainloop()
