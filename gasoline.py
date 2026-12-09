@@ -1,7 +1,10 @@
 
 import tkinter as tk
 from tkinter import ttk
+import sys
+sys.path.insert(0, r".\packages")
 
+import tkintermapview
 # =================================
 # MAIN WINDOW
 # =================================
@@ -112,60 +115,57 @@ def start_navigation():
     navigation_frame = tk.Frame(
         window,
         bg="#263746",
-        padx=15,
-        pady=15
+        padx=10,
+        pady=10
     )
 
     navigation_frame.pack(
         side="right",
         anchor="ne",
-        padx=20,
-        pady=20
+        padx=10,
+        pady=10
     )
 
     # GPS title
     gps_title = tk.Label(
         navigation_frame,
-        text="GPS NAVIGATION",
-        font=("Arial", 20, "bold"),
-        fg="white",
+        text="INFO TECH CENTER GPS NAVIGATION",
+        font=("Arial", 14, "bold"),
+        fg="#85D6FF",
         bg="#263746"
     )
-    gps_title.pack(pady=10)
 
-    # Map display
-    gps_map = tk.Frame(
+    gps_title.pack(pady=5)
+
+    # =================================
+    # INTERACTIVE MAP
+    # =================================
+
+    map_widget = tkintermapview.TkinterMapView(
         navigation_frame,
-        width=340,
-        height=190,
-        bg="#17202A"
+        width=430,
+        height=320,
+        corner_radius=0
     )
 
-    gps_map.pack(pady=10)
-    gps_map.pack_propagate(False)
+    map_widget.pack(pady=5)
 
-    map_label = tk.Label(
-        gps_map,
-        text="GPS MAP\n\nWaiting for GPS location...",
-        font=("Arial", 14),
-        fg="white",
-        bg="#17202A"
-    )
+    # Temporary demonstration location: Chicago
+    map_widget.set_position(41.8781, -87.6298)
 
-    map_label.pack(expand=True)
+    # Starting zoom level
+    map_widget.set_zoom(12)
 
     # Navigation status
     navigation_status = tk.Label(
         navigation_frame,
-        text="Waiting for destination...",
-        font=("Arial", 12),
+        text="LIVE MAP CONNECTED",
+        font=("Arial", 11, "bold"),
         fg="#58D68D",
         bg="#263746"
     )
 
-    navigation_status.pack(pady=10)
-
-
+    navigation_status.pack(pady=5)
 # =================================
 # DISMISS LOW FUEL WARNING
 # =================================
