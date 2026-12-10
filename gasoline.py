@@ -4,6 +4,7 @@ from tkinter import ttk
 import sys
 import math
 import random
+import requests
 
 sys.path.insert(0, r".\packages")
 import tkintermapview
@@ -26,9 +27,11 @@ window.configure(bg="#101820")
 fuel_amount = random.randint(0, 100)
 tank_capacity = 15
 
-# Temporary demonstration location: Chicago
-vehicle_lat = 41.8781
-vehicle_lon = -87.6298
+# Simulated vehicle location: Dollar General
+# 5183 W D Ave, Kalamazoo, Michigan
+
+vehicle_lat = 42.3760
+vehicle_lon = -85.6524
 
 gallons_left = tank_capacity * (fuel_amount / 100)
 
@@ -192,11 +195,10 @@ location_title.pack(pady=(18, 5))
 
 location_label = tk.Label(
     fuel_frame,
-    text="United Center\nChicago, Illinois",
+    text="Dollar General\nKalamazoo, Michigan",
     font=("Arial", 9),
     fg="white",
     bg="#192536"
-)
 location_label.pack()
 
 
