@@ -4,11 +4,11 @@ from tkinter import ttk
 import sys
 import math
 import random
-import requests
+
 
 sys.path.insert(0, r".\packages")
 import tkintermapview
-
+import requests
 
 # =================================
 # MAIN WINDOW
@@ -199,6 +199,7 @@ location_label = tk.Label(
     font=("Arial", 9),
     fg="white",
     bg="#192536"
+)
 location_label.pack()
 
 
@@ -319,6 +320,10 @@ map_widget.set_zoom(13)
 
 def show_gas_stations():
 
+    # Clear old station list
+    for widget in station_list_frame.winfo_children():
+        widget.destroy()
+
     station_list_frame.pack(
         fill="x",
         padx=8,
@@ -334,65 +339,258 @@ def show_gas_stations():
     )
     station_heading.pack(pady=5)
 
-    # Sort stations by distance
-    sorted_stations = sorted(
-        gas_stations,
-        key=lambda station: calculate_distance(
-            vehicle_lat,
-            vehicle_lon,
-            station["lat"],
-            station["lon"]
-        )
-    )
+    try:
 
-    for station in sorted_stations:
+        # Search OpenStreetMap for real gas stations
+        overpass_url = "https://overpass-api.de/api/interpreter"
 
-        distance = calculate_distance(
-            vehicle_lat,
-            vehicle_lon,
-            station["lat"],
-            station["lon"]
-        )
+        query = f"""
+        [out:json][timeout:25];
+        (
+          node["amenity"="fuel"](around:12000,{vehicle_lat},{vehicle_lon});
+          way["amenity"="fuel"](around:12000,{vehicle_lat},{vehicle_lon});
+          relation["amenity"="fuel"](around:12000,{vehicle_lat},{vehicle_lon});
+        );
+        out center tags;
+        """
 
-        # Add map marker
-        map_widget.set_marker(
-            station["lat"],
-            station["lon"],
-            text=station["name"]
+        response = requests.get(
+            overpass_url,
+            params={"data": query},
+            timeout=35
         )
 
-        # Station name
-        station_name = tk.Label(
-            station_list_frame,
-            text=station["name"],
-            font=("Arial", 8, "bold"),
-            fg="white",
-            bg="#192536"
-        )
-        station_name.pack(anchor="w", pady=(5, 0))
+        response.raise_for_status()
 
-        # Distance
-        distance_label = tk.Label(
-            station_list_frame,
-            text=f"{distance:.2f} miles away",
-            font=("Arial", 8),
-            fg="#20C875",
-            bg="#192536"
-        )
-        distance_label.pack(anchor="w")
+        data = response.json()
 
-        # Center map button
-        center_button = tk.Button(
-            station_list_frame,
-            text="CENTER MAP ON STATION",
-            font=("Arial", 7, "bold"),
-            bg="#85D6FF",
-            fg="#101820",
-            command=lambda s=station: map_widget.set_position(
-                s["lat"], s["lon"]
+        # Start with our preferred Love's location
+        found_stations = [
+            {
+                "name": "LOVE'S TRAVEL STOP #878",
+                "lat": 42.374803,
+                "lon": -85.659821,
+                "preferred": True
+            }
+        ]
+
+        # Add real stations returned by OpenStreetMap
+        for element in data["elements"]:
+
+            tags = element.get("tags", {})
+
+            if "lat" in element:
+                lat = element["lat"]
+                lon = element["lon"]
+
+            elif "center" in element:
+                lat = element["center"]["lat"]
+                lon = element["center"]["lon"]
+
+            else:
+                continue
+
+            name = (
+                tags.get("name")
+                or tags.get("brand")
+                or "Unnamed Gas Station"
+            )
+
+            # Avoid duplicating Love's
+            duplicate = any(
+                calculate_distance(
+                    lat, lon,
+                    station["lat"], station["lon"]
+                ) < 0.05
+                for station in found_stations
+            )
+
+            if not duplicate:
+
+                found_stations.append({
+                    "name": name,
+                    "lat": lat,
+                    "lon": lon,
+                    "preferred": False
+                })
+
+        # Put preferred Love's first, then sort other stations by distance
+        found_stations.sort(
+            key=lambda station: (
+                not station["preferred"],
+                calculate_distance(
+                    vehicle_lat,
+                    vehicle_lon,
+                    station["lat"],
+                    station["lon"]
+                )
             )
         )
-        center_button.pack(fill="x", pady=3)
+
+        # Add markers and station information
+        for station in found_stations:
+
+            distance = calculate_distance(
+                vehicle_lat,
+                vehicle_lon,
+                station["lat"],
+                station["lon"]
+            )
+
+            marker_text = station["name"]
+
+            if station["preferred"]:
+                marker_text = "PREFERRED: " + marker_text
+
+            map_widget.set_marker(
+                station["lat"],
+                station["lon"],
+                text=marker_text
+            )
+
+            station_name = tk.Label(
+                station_list_frame,
+                text=(
+                    "★ " if station["preferred"] else ""
+                ) + station["name"],
+                font=("Arial", 8, "bold"),
+                fg="#F1C40F" if station["preferred"] else "white",
+                bg="#192536",
+                wraplength=195
+            )
+            station_name.pack(anchor="w", pady=(5, 0))
+
+            distance_label = tk.Label(
+                station_list_frame,
+                text=f"{distance:.2f} miles away (straight-line)",
+                font=("Arial", 8),
+                fg="#20C875",
+                bg="#192536"
+            )
+            distance_label.pack(anchor="w")
+
+            center_button = tk.Button(
+                station_list_frame,
+                text="CENTER MAP",
+                font=("Arial", 7, "bold"),
+                bg="#85D6FF",
+                fg="#101820",
+                command=lambda s=station: map_widget.set_position(
+                    s["lat"], s["lon"]
+                )
+            )
+            center_button.pack(fill="x", pady=2)
+
+            directions_button = tk.Button(
+                station_list_frame,
+                text="GET DIRECTIONS",
+                font=("Arial", 7, "bold"),
+                bg="#20C875",
+                fg="#101820",
+                command=lambda s=station: get_directions(s)
+            )
+            directions_button.pack(fill="x", pady=2)
+
+        result_label.config(
+            text=f"{len(found_stations)} gas stations found"
+        )
+
+    except Exception as error:
+
+        result_label.config(
+            text="Could not retrieve gas stations."
+        )
+
+        print("GAS STATION SEARCH ERROR:", error)
+
+def get_directions(station):
+
+    try:
+
+        # OSRM expects longitude,latitude
+        route_url = (
+            "https://router.project-osrm.org/route/v1/driving/"
+            f"{vehicle_lon},{vehicle_lat};"
+            f"{station['lon']},{station['lat']}"
+        )
+
+        response = requests.get(
+            route_url,
+            params={
+                "overview": "full",
+                "geometries": "geojson"
+            },
+            timeout=25
+        )
+
+        response.raise_for_status()
+
+        data = response.json()
+
+        if data["code"] != "Ok" or not data["routes"]:
+            result_label.config(
+                text="No driving route found."
+            )
+            return
+
+        route = data["routes"][0]
+
+        # Convert route coordinates into map coordinates
+        route_coordinates = [
+            (point[1], point[0])
+            for point in route["geometry"]["coordinates"]
+        ]
+
+        # Draw route on the map
+        map_widget.set_path(
+            route_coordinates,
+            color="#20C875",
+            width=5
+        )
+
+        # Center map on destination
+        map_widget.set_position(
+            station["lat"],
+            station["lon"]
+        )
+
+        map_widget.set_zoom(14)
+
+        # Convert measurements
+        miles = route["distance"] / 1609.344
+        minutes = route["duration"] / 60
+
+        result_label.config(
+            text=(
+                f"ROUTE TO {station['name']}\n"
+                f"{miles:.1f} miles | "
+                f"About {minutes:.0f} minutes"
+            )
+        )
+
+    except Exception as error:
+
+        result_label.config(
+            text="Could not calculate driving route."
+        )
+
+        print("DIRECTIONS ERROR:", error)
+
+
+# =================================
+# MAP CONTROL BUTTONS
+# =================================
+
+result_label = tk.Label(
+    navigation_frame,
+    text="MAP READY",
+    font=("Arial", 9, "bold"),
+    fg="#20C875",
+    bg="#192536"
+)
+
+result_label.pack(pady=3)
+
 
 
 # =================================
