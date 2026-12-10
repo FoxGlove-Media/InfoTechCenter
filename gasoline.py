@@ -342,7 +342,7 @@ def show_gas_stations():
     try:
 
         # Search OpenStreetMap for real gas stations
-        overpass_url = "https://overpass-api.de/api/interpreter"
+        overpass_url = "https://overpass.private.coffee/api/interpreter"
 
         query = f"""
         [out:json][timeout:25];
@@ -355,10 +355,13 @@ def show_gas_stations():
         """
 
         response = requests.get(
-            overpass_url,
-            params={"data": query},
-            timeout=35
-        )
+    overpass_url,
+    params={"data": query},
+    headers={
+        "User-Agent": "InfoTechCenter-CarDashboard/1.0"
+    },
+    timeout=35
+)
 
         response.raise_for_status()
         data = response.json()
@@ -530,8 +533,11 @@ def get_directions(station):
             timeout=25
         )
 
-        response.raise_for_status()
+      print("HTTP STATUS:", response.status_code)
+        print("CONTENT TYPE:", response.headers.get("Content-Type"))
+        print("SERVER RESPONSE:", response.text[:1000])
 
+        response.raise_for_status()
         data = response.json()
 
         if data["code"] != "Ok" or not data["routes"]:
