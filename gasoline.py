@@ -361,8 +361,15 @@ def show_gas_stations():
         )
 
         response.raise_for_status()
-
         data = response.json()
+
+        if "elements" not in data:
+            print("OPENSTREETMAP RESPONSE:", data)
+            result_label.config(
+                text="Map service returned an unexpected response."
+            )
+            return
+ 
 
         # Start with our preferred Love's location
         found_stations = [
