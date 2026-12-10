@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 import sys
 import math
+import random
 
 sys.path.insert(0, r".\packages")
 import tkintermapview
@@ -22,7 +23,7 @@ window.configure(bg="#101820")
 # DASHBOARD SETTINGS
 # =================================
 
-fuel_amount = 20
+fuel_amount = random.randint(0, 100)
 tank_capacity = 15
 
 # Temporary demonstration location: Chicago
