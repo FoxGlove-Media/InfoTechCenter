@@ -524,6 +524,7 @@ def get_directions(station):
             f"{station['lon']},{station['lat']}"
         )
 
+         
         response = requests.get(
             route_url,
             params={
@@ -533,12 +534,9 @@ def get_directions(station):
             timeout=25
         )
 
-      print("HTTP STATUS:", response.status_code)
-        print("CONTENT TYPE:", response.headers.get("Content-Type"))
-        print("SERVER RESPONSE:", response.text[:1000])
-
         response.raise_for_status()
         data = response.json()
+
 
         if data["code"] != "Ok" or not data["routes"]:
             result_label.config(
