@@ -342,7 +342,7 @@ def show_gas_stations():
     try:
 
         # Search OpenStreetMap for real gas stations
-        overpass_url = "https://overpass.private.coffee/api/interpreter"
+        overpass_url = "https://overpass.kumi.systems/api/interpreter"
 
         query = f"""
         [out:json][timeout:25];
@@ -362,6 +362,10 @@ def show_gas_stations():
     },
     timeout=35
 )
+
+        print("HTTP STATUS:", response.status_code)
+        print("CONTENT TYPE:", response.headers.get("Content-Type"))
+        print("SERVER RESPONSE:", repr(response.text[:1000]))
 
         response.raise_for_status()
         data = response.json()
