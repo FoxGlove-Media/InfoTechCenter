@@ -342,7 +342,7 @@ def show_gas_stations():
     try:
 
         # Search OpenStreetMap for real gas stations
-        overpass_url = "https://overpass.kumi.systems/api/interpreter"
+        overpass_url = "https://ovp.dresel.systems/api-na/interpreter"
 
         query = f"""
         [out:json][timeout:25];
